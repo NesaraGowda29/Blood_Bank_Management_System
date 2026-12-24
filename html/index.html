@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Blood Bank DBMS</title>
+  <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-alt: #273549;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #ef4444;
+  --accent-hover: #dc2626;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.brand h1 {
+  font-size: 1.2rem;
+}
+
+.brand p {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.tab-btn:hover {
+  background: var(--surface-alt);
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem;
+}
+
+.stat-card span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 1.75rem;
+  margin-top: 0.25rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.blood-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.blood-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.blood-card .group {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.blood-card .count {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.2rem 0;
+}
+
+.blood-card .label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 860px) {
+  .split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.9rem;
+}
+
+.card-header-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.card-header-inline h2 {
+  margin-bottom: 0;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+input, select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.55rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+.btn {
+  border: none;
+  padding: 0.55rem 0.95rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-sm {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-ok {
+  background: rgba(34, 197, 94, 0.18);
+  color: var(--ok);
+}
+
+.badge-warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--warn);
+}
+
+.badge-crit {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-bottom: 0.85rem;
+}
+
+.sql-controls {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sql-controls select {
+  flex: 1;
+  min-width: 240px;
+}
+
+.sql-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  color: #93c5fd;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.donor-group-info { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px dashed #c7d2e0; border-radius:8px; margin-bottom:12px; }
+.donor-group-info span { font-size:14px; color:#556; }
+.donor-group-info strong { font-size:16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">+</div>
+      <div>
+        <h1>Smart Blood Bank DBMS</h1>
+        <p>Donor Registry, Blood Inventory &amp; Emergency Request Management</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Primary Navigation">
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="donors">Donors</button>
+      <button class="tab-btn" data-tab="inventory">Blood Units</button>
+      <button class="tab-btn" data-tab="requests">Requests</button>
+      <button class="tab-btn" data-tab="sql">SQL Console</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="dashboard" class="tab-panel active">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="section-header">
+        <h2>Blood Group Availability</h2>
+        <button class="btn btn-secondary" id="resetDemoBtn">Reset Sample Data</button>
+      </div>
+      <div class="blood-grid" id="bloodGrid"></div>
+      <div class="section-header">
+        <h2>Recent Emergency Blood Requests</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Hospital / Patient</th>
+              <th>Blood Group</th>
+              <th>Units</th>
+              <th>Urgency</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentRequestsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="donors" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <h2>Register New Donor</h2>
+          <form id="donorForm">
+            <label>Full Name
+              <input type="text" id="donorName" required placeholder="e.g. Aarav Sharma" />
+            </label>
+            <label>Blood Group
+              <select id="donorGroup" required>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </label>
+            <label>Age
+              <input type="number" id="donorAge" min="18" max="65" required placeholder="18 - 65" />
+            </label>
+            <label>Phone Number
+              <input type="tel" id="donorPhone" required placeholder="e.g. 9876543210" />
+            </label>
+            <label>City
+              <input type="text" id="donorCity" required placeholder="e.g. Bengaluru" />
+            </label>
+            <button type="submit" class="btn btn-primary">Add Donor</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header-inline">
+            <h2>Registered Donors</h2>
+            <select id="donorFilterGroup">
+              <option value="ALL">All Blood Groups</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Group</th>
+                  <th>Age</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="donorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="inventory" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <h2>Record Blood Donation Unit</h2>
+          <form id="unitForm">
+            <label>Donor ID
+              <input type="number" id="unitDonorId" required placeholder="e.g. 101" />
+            </label>
+            <div class="donor-group-info">
+              <span>Blood Group (from donor record)</span>
+              <strong id="unitGroupInfo">Enter a Donor ID</strong>
+            </div>
+            <label>Volume (ml)
+              <input type="number" id="unitVolume" value="450" min="250" max="500" required />
+            </label>
+            <label>Collection Date
+              <input type="date" id="unitDate" required />
+            </label>
+            <button type="submit" class="btn btn-primary">Store Blood Bag</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Blood Bag Inventory</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bag ID</th>
+                  <th>Donor ID</th>
+                  <th>Group</th>
+                  <th>Volume</th>
+                  <th>Collected</th>
+                  <th>Expiry</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="unitsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="requests" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <h2>Create Blood Request</h2>
+          <form id="requestForm">
+            <label>Hospital / Patient Name
+              <input type="text" id="reqHospital" required placeholder="e.g. City General Hospital" />
+            </label>
+            <label>Required Blood Group
+              <select id="reqGroup" required>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </label>
+            <label>Units Needed
+              <input type="number" id="reqUnits" min="1" max="10" value="1" required />
+            </label>
+            <label>Urgency Level
+              <select id="reqUrgency">
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Hospital Blood Requests</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Req ID</th>
+                  <th>Hospital / Patient</th>
+                  <th>Group</th>
+                  <th>Units</th>
+                  <th>Urgency</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sql" class="tab-panel">
+      <div class="card">
+        <h2>Database Schema &amp; SQL Query Preview</h2>
+        <p class="muted">Complete relational schema is located in <code>sql/schema.sql</code>. Select a preset query below to inspect simulated DBMS outputs.</p>
+        <div class="sql-controls">
+          <select id="sqlPreset">
+            <option value="available_stock">SELECT blood_group, COUNT(*) AS available_units FROM blood_units WHERE status = 'Available' GROUP BY blood_group;</option>
+            <option value="eligible_donors">SELECT donor_id, full_name, blood_group, city FROM donors WHERE age BETWEEN 18 AND 65;</option>
+            <option value="pending_requests">SELECT request_id, hospital_name, blood_group, units_needed, urgency FROM blood_requests WHERE status = 'Pending';</option>
+          </select>
+          <button class="btn btn-primary" id="runSqlBtn">Run Query</button>
+        </div>
+        <pre class="sql-box" id="sqlCodeDisplay"></pre>
+        <div class="table-wrap">
+          <table>
+            <thead id="sqlResultHead"></thead>
+            <tbody id="sqlResultBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+const STORAGE_KEY = "smart_blood_bank_db_v1";
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const DEFAULT_DATA = {
+  donors: [
+    { donor_id: 101, full_name: "Aarav Sharma", blood_group: "O+", age: 26, phone: "9876543210", city: "Bengaluru" },
+    { donor_id: 102, full_name: "Meera Nair", blood_group: "A+", age: 31, phone: "9845012345", city: "Mysuru" },
+    { donor_id: 103, full_name: "Rohan Verma", blood_group: "B-", age: 29, phone: "9900112233", city: "Mandya" },
+    { donor_id: 104, full_name: "Ananya Rao", blood_group: "O-", age: 24, phone: "9741234567", city: "Bengaluru" },
+    { donor_id: 105, full_name: "Karthik Gowda", blood_group: "AB+", age: 35, phone: "9611223344", city: "Hubballi" }
+  ],
+  units: [
+    { bag_id: 5001, donor_id: 101, blood_group: "O+", volume_ml: 450, collected_date: "2026-12-01", expiry_date: "2027-01-12", status: "Available" },
+    { bag_id: 5002, donor_id: 102, blood_group: "A+", volume_ml: 450, collected_date: "2026-12-04", expiry_date: "2027-01-15", status: "Available" },
+    { bag_id: 5003, donor_id: 103, blood_group: "B-", volume_ml: 450, collected_date: "2026-12-07", expiry_date: "2027-01-18", status: "Available" },
+    { bag_id: 5004, donor_id: 104, blood_group: "O-", volume_ml: 450, collected_date: "2026-12-10", expiry_date: "2027-01-21", status: "Available" },
+    { bag_id: 5005, donor_id: 105, blood_group: "AB+", volume_ml: 450, collected_date: "2026-12-12", expiry_date: "2027-01-23", status: "Available" },
+    { bag_id: 5006, donor_id: 101, blood_group: "O+", volume_ml: 450, collected_date: "2026-12-14", expiry_date: "2027-01-25", status: "Available" }
+  ],
+  requests: [
+    { request_id: 901, hospital_name: "District General Hospital", blood_group: "O+", units_needed: 1, urgency: "Critical", status: "Pending" },
+    { request_id: 902, hospital_name: "Apollo Specialty Care", blood_group: "A+", units_needed: 1, urgency: "High", status: "Fulfilled" },
+    { request_id: 903, hospital_name: "City Trauma Center", blood_group: "O-", units_needed: 1, urgency: "Critical", status: "Pending" }
+  ]
+};
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch (e) {
+      return structuredClone(DEFAULT_DATA);
+    }
+  }
+  return structuredClone(DEFAULT_DATA);
+}
+
+let state = loadState();
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split("T")[0];
+}
+
+function renderDashboard() {
+  const availableUnits = state.units.filter(u => u.status === "Available");
+  const pendingReqs = state.requests.filter(r => r.status === "Pending");
+
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card"><span>Registered Donors</span><strong>${state.donors.length}</strong></div>
+    <div class="stat-card"><span>Available Blood Units</span><strong>${availableUnits.length}</strong></div>
+    <div class="stat-card"><span>Pending Requests</span><strong>${pendingReqs.length}</strong></div>
+    <div class="stat-card"><span>Fulfilled Requests</span><strong>${state.requests.length - pendingReqs.length}</strong></div>
+  `;
+
+  document.getElementById("bloodGrid").innerHTML = BLOOD_GROUPS.map(group => {
+    const count = availableUnits.filter(u => u.blood_group === group).length;
+    return `
+      <div class="blood-card">
+        <div class="group">${group}</div>
+        <div class="count">${count}</div>
+        <div class="label">Units Ready</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("recentRequestsBody").innerHTML = state.requests.map(r => `
+    <tr>
+      <td>#${r.request_id}</td>
+      <td>${r.hospital_name}</td>
+      <td><strong>${r.blood_group}</strong></td>
+      <td>${r.units_needed}</td>
+      <td><span class="badge ${r.urgency === "Critical" ? "badge-crit" : "badge-warn"}">${r.urgency}</span></td>
+      <td><span class="badge ${r.status === "Fulfilled" ? "badge-ok" : "badge-warn"}">${r.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderDonors() {
+  const filter = document.getElementById("donorFilterGroup").value;
+  const filtered = filter === "ALL" ? state.donors : state.donors.filter(d => d.blood_group === filter);
+
+  document.getElementById("donorsTableBody").innerHTML = filtered.map(d => `
+    <tr>
+      <td>${d.donor_id}</td>
+      <td>${d.full_name}</td>
+      <td><strong>${d.blood_group}</strong></td>
+      <td>${d.age}</td>
+      <td>${d.phone}</td>
+      <td>${d.city}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="deleteDonor(${d.donor_id})">Remove</button></td>
+    </tr>
+  `).join("");
+}
+
+function renderUnits() {
+  document.getElementById("unitsTableBody").innerHTML = state.units.map(u => `
+    <tr>
+      <td>#${u.bag_id}</td>
+      <td>${u.donor_id}</td>
+      <td><strong>${u.blood_group}</strong></td>
+      <td>${u.volume_ml} ml</td>
+      <td>${u.collected_date}</td>
+      <td>${u.expiry_date}</td>
+      <td><span class="badge ${u.status === "Available" ? "badge-ok" : "badge-warn"}">${u.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderRequests() {
+  document.getElementById("requestsTableBody").innerHTML = state.requests.map(r => `
+    <tr>
+      <td>#${r.request_id}</td>
+      <td>${r.hospital_name}</td>
+      <td><strong>${r.blood_group}</strong></td>
+      <td>${r.units_needed}</td>
+      <td>${r.urgency}</td>
+      <td><span class="badge ${r.status === "Fulfilled" ? "badge-ok" : "badge-warn"}">${r.status}</span></td>
+      <td>
+        ${r.status === "Pending"
+          ? `<button class="btn btn-primary btn-sm" onclick="fulfillRequest(${r.request_id})">Issue Units</button>`
+          : "Completed"}
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderAll() {
+  renderDashboard();
+  renderDonors();
+  renderUnits();
+  renderRequests();
+}
+
+window.deleteDonor = function(donorId) {
+  state.donors = state.donors.filter(d => d.donor_id !== donorId);
+  saveState();
+  renderAll();
+  showToast(`Donor #${donorId} removed.`);
+};
+
+window.fulfillRequest = function(requestId) {
+  const req = state.requests.find(r => r.request_id === requestId);
+  if (!req) return;
+
+  const matchingUnits = state.units.filter(u => u.status === "Available" && u.blood_group === req.blood_group);
+  if (matchingUnits.length < req.units_needed) {
+    showToast(`Insufficient ${req.blood_group} stock (${matchingUnits.length} available).`);
+    return;
+  }
+
+  for (let i = 0; i < req.units_needed; i++) {
+    matchingUnits[i].status = "Issued";
+  }
+  req.status = "Fulfilled";
+  saveState();
+  renderAll();
+  showToast(`Issued ${req.units_needed} unit(s) of ${req.blood_group} to ${req.hospital_name}.`);
+};
+
+function runSqlPreview() {
+  const preset = document.getElementById("sqlPreset");
+  const queryText = preset.options[preset.selectedIndex].text;
+  document.getElementById("sqlCodeDisplay").textContent = queryText;
+
+  let headers = [];
+  let rows = [];
+
+  if (preset.value === "available_stock") {
+    headers = ["blood_group", "available_units"];
+    rows = BLOOD_GROUPS.map(g => [
+      g,
+      state.units.filter(u => u.status === "Available" && u.blood_group === g).length
+    ]);
+  } else if (preset.value === "eligible_donors") {
+    headers = ["donor_id", "full_name", "blood_group", "city"];
+    rows = state.donors.map(d => [d.donor_id, d.full_name, d.blood_group, d.city]);
+  } else {
+    headers = ["request_id", "hospital_name", "blood_group", "units_needed", "urgency"];
+    rows = state.requests
+      .filter(r => r.status === "Pending")
+      .map(r => [r.request_id, r.hospital_name, r.blood_group, r.units_needed, r.urgency]);
+  }
+
+  document.getElementById("sqlResultHead").innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr>`;
+  document.getElementById("sqlResultBody").innerHTML = rows.length
+    ? rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="${headers.length}">0 rows returned</td></tr>`;
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "sql") runSqlPreview();
+  });
+});
+
+const donorPhoneInput = document.getElementById("donorPhone");
+donorPhoneInput.addEventListener("input", () => {
+  // Keep only digits and limit the value to 10 characters.
+  donorPhoneInput.value = donorPhoneInput.value.replace(/\D/g, "").slice(0, 10);
+});
+
+document.getElementById("donorForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const phone = donorPhoneInput.value.trim();
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    donorPhoneInput.setCustomValidity("Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.");
+    donorPhoneInput.reportValidity();
+    donorPhoneInput.setCustomValidity("");
+    return;
+  }
+
+  const nextId = state.donors.length ? Math.max(...state.donors.map(d => d.donor_id)) + 1 : 101;
+  state.donors.push({
+    donor_id: nextId,
+    full_name: document.getElementById("donorName").value.trim(),
+    blood_group: document.getElementById("donorGroup").value,
+    age: Number(document.getElementById("donorAge").value),
+    phone,
+    city: document.getElementById("donorCity").value.trim()
+  });
+  saveState();
+  renderAll();
+  e.target.reset();
+  showToast(`Donor #${nextId} registered.`);
+});
+
+document.getElementById("unitDonorId").addEventListener("input", e => {
+  const donor = state.donors.find(d => d.donor_id === Number(e.target.value));
+  document.getElementById("unitGroupInfo").textContent = donor
+    ? `${donor.blood_group} (${donor.full_name})`
+    : "Donor not found";
+});
+
+document.getElementById("unitForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const donorId = Number(document.getElementById("unitDonorId").value);
+  const donor = state.donors.find(d => d.donor_id === donorId);
+  if (!donor) {
+    showToast(`Donor ID ${donorId} not found in donors table.`);
+    return;
+  }
+  const nextBag = state.units.length ? Math.max(...state.units.map(u => u.bag_id)) + 1 : 5001;
+  const collected = document.getElementById("unitDate").value;
+  state.units.push({
+    bag_id: nextBag,
+    donor_id: donorId,
+    blood_group: donor.blood_group,
+    volume_ml: Number(document.getElementById("unitVolume").value),
+    collected_date: collected,
+    expiry_date: addDays(collected, 42),
+    status: "Available"
+  });
+  saveState();
+  renderAll();
+  e.target.reset();
+  document.getElementById("unitDate").value = new Date().toISOString().split("T")[0];
+  showToast(`Blood bag #${nextBag} added to inventory.`);
+});
+
+document.getElementById("requestForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const nextReq = state.requests.length ? Math.max(...state.requests.map(r => r.request_id)) + 1 : 901;
+  state.requests.push({
+    request_id: nextReq,
+    hospital_name: document.getElementById("reqHospital").value.trim(),
+    blood_group: document.getElementById("reqGroup").value,
+    units_needed: Number(document.getElementById("reqUnits").value),
+    urgency: document.getElementById("reqUrgency").value,
+    status: "Pending"
+  });
+  saveState();
+  renderAll();
+  e.target.reset();
+  showToast(`Blood request #${nextReq} created.`);
+});
+
+document.getElementById("donorFilterGroup").addEventListener("change", renderDonors);
+document.getElementById("runSqlBtn").addEventListener("click", runSqlPreview);
+document.getElementById("resetDemoBtn").addEventListener("click", () => {
+  state = structuredClone(DEFAULT_DATA);
+  saveState();
+  renderAll();
+  showToast("Sample database records restored.");
+});
+
+document.getElementById("unitDate").value = new Date().toISOString().split("T")[0];
+renderAll();
+
+  </script>
+</body>
+</html>
