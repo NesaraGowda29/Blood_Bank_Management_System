@@ -99,7 +99,7 @@ mysql -u root -p < Blood_Bank_Management_System/sql/schema.sql
 ### Repository structure
  
 ```text
-smart_blood_bank/
+Blood_Bank_Management_System/
 ├── README.md
 ├── db1.png ... db7.png           
 └── Blood_Bank_Management_System/
