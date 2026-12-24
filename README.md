@@ -94,7 +94,7 @@ mysql -u root -p < Blood_Bank_Management_System/sql/schema.sql
 ```
  
 > [!WARNING]
-> The script drops and recreates the donors, blood_units and blood_requests tables in the smart_blood_bank database.
+> The script drops and recreates the donors, blood_units and blood_requests tables in the Blood_Bank_Management_System database.
  
 ### Repository structure
  
