@@ -18,7 +18,7 @@ A dark-themed web interface for blood bank operations, paired with a MySQL relat
 **Tech stack:** HTML5 · CSS3 · JavaScript · Browser localStorage · MySQL (schema)
  
 > [!NOTE]
-> The web app runs entirely in the browser and stores data in localStorage. It does not connect to MySQL; `sql/schema.sql` is the matching database design.
+> The web app runs entirely in the browser and stores data in localStorage. It does not connect to MySQL; sql/schema.sql is the matching database design.
  
 ---
  
@@ -67,13 +67,14 @@ erDiagram
 **1. Clone the repository**
  
 ```bash
-git clone https://github.com/NesaraGowda29/smart_blood_bank.git
-cd smart_blood_bank
+git clone https://github.com/NesaraGowda29/Blood_Bank_Management_System.git
+cd Blood_Bank_Management_System
+
 ```
  
 **2. Run the web application**
  
-Open `Blood_Bank_Management_System/html/index.html` in a modern browser. No installation or server is needed.
+Open Blood_Bank_Management_System/html/index.html in a modern browser. No installation or server is needed.
  
 ```bash
 # Windows
