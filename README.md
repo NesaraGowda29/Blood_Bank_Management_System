@@ -181,7 +181,7 @@ Click any module to expand it.
 * **Issue Units** marks matching bags as Issued and the request as Fulfilled.
 * Shows a warning when stock of that blood group is insufficient.
  
-![Hospital Blood Requests](db4.png)
+![Hospital Blood Requests](d4.png)
  
 </details>
  
